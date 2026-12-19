@@ -1,4 +1,3 @@
-
 name: Node.js CI
 
 on:
@@ -6,17 +5,29 @@ on:
   pull_request:
 
 jobs:
-  build:
-
+  validate-agent-config:
     runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Validate workflow and agent YAML
+        run: ruby scripts/validate-agent-yaml.rb
 
+  backend-tests:
+    runs-on: ubuntu-latest
     strategy:
       matrix:
         node-version: [18.x, 20.x, 22.x]
-        # See supported Node.js release schedule at https://nodejs.org/en/about/releases/
-
     steps:
-      - name: Use Node.js ${{ matrix.node-version }}
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js ${{ matrix.node-version }}
         uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node-version }}
+      - name: Install backend dependencies
+        run: npm install
+        working-directory: warp-coding-app/backend
+      - name: Run backend tests
+        run: npm test
+        working-directory: warp-coding-app/backend
