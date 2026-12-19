@@ -48,6 +48,12 @@ The foundational Water–Air observer for the OZ system. It focuses on recurring
 
 > Both skill files describe AURIX. Keep their distinct skill names and paths intact; they currently represent overlapping AURIX agent definitions.
 
+## Project implementation agents
+
+The [Project Coordinator](.github/agents/project-coordinator.agent.md) assigns one focused agent per affected project area, not one agent per file. It routes AuraSaarU work to the [AuraSaarU project agent](.github/agents/aurix-project.agent.md), and Warp Coding App service and dashboard work to the [backend](.github/agents/warp-backend.agent.md) and [frontend](.github/agents/warp-frontend.agent.md) agents. These workers use shared implementation guidance plus project-specific skills; they pass on reusable lessons only when another project's environment actually matches.
+
+Validate workflow and agent/skill YAML from the repository root with `ruby scripts/validate-agent-yaml.rb`. Run backend tests from `warp-coding-app/backend` with `npm install` followed by `npm test`.
+
 ## Technical Stack Ideas
 
 - Natural-language processing with a carefully scoped spiritual/reflection vocabulary

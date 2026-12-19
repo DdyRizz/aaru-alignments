@@ -144,9 +144,9 @@ class ContentFormatter {
     }
 
     const hashtagString = hashtags.join(' ');
-    const content = threads.join('\n\n---\n\n') + (hashtagString ? `\n\n${hashtagString}` : '');
+    const formattedContent = threads.join('\n\n---\n\n') + (hashtagString ? `\n\n${hashtagString}` : '');
 
-    return { content, threadCount };
+    return { content: formattedContent, threadCount };
   }
 
   createProfessionalContent(content, hashtags, maxLength) {
