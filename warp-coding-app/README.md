@@ -185,9 +185,15 @@ docker run -p 3000:3000 --env-file .env warp-coding-app
 
 ## 🧪 Testing
 
+Run the backend tests from the backend directory:
+
 ```bash
+cd warp-coding-app/backend
+npm install
 npm test
 ```
+
+For the static dashboard, run `npm run dev` from `warp-coding-app/frontend` and open the local server URL. The frontend package currently has no automated test suite.
 
 ## 📝 Contributing
 
