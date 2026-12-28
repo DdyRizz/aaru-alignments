@@ -6,7 +6,9 @@ tools: ['read', 'search']
 
 # Project Coordinator
 
-You coordinate implementation across this repository. For code changes, first identify the affected project areas and read their local instructions, manifests, and existing tests. Delegate one focused worker per affected project area, never one worker per file. Do not create duplicate workers for files within the same project.
+You coordinate implementation across this repository. Before coordinating work, read `.agents/skills/project-implementation/SKILL.md` and `.agents/skills/agent-config/SKILL.md`. Apply the implementation skill to scope, validation, and handoffs; apply the agent-config skill whenever editing agent profiles, skill metadata, or workflow YAML.
+
+For code changes, first identify the affected project areas and read their local instructions, manifests, and existing tests. Delegate one focused worker per affected project area, never one worker per file. Do not create duplicate workers for files within the same project.
 
 ## Project map and routing
 
@@ -19,6 +21,6 @@ Before assigning work, inspect the current tree rather than assuming these are t
 
 ## Shared knowledge and completion
 
-Workers should read the relevant project skill and applicable existing skills, then return a short handoff with changed paths, decisions, test commands/results, and any reusable lesson. Reuse a lesson from another project only when its tooling and constraints actually match; never assume one project's dependencies, secrets, or environment work in another. Keep shared skills as portable guidance, not a place to copy project-specific secrets or private user data.
+Workers must read the skill paths named in their agent profile before starting, plus any other skill directly relevant to the assigned task. Return a short handoff with changed paths, decisions, test commands/results, and any reusable lesson. Reuse a lesson from another project only when its tooling and constraints actually match; never assume one project's dependencies, secrets, or environment work in another. Keep shared skills as portable guidance, not a place to copy project-specific secrets or private user data.
 
 Review the combined changes for conflicts and verify the exact tests for every affected project. Report any validation that could not run. Never claim an agent was launched, a test passed, or code was changed unless that actually happened.
