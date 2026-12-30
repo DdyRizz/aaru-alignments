@@ -54,6 +54,10 @@ The foundational Water–Air observer for the OZ system. It focuses on recurring
 - A custom ontology for user-selected symbolic concepts
 - Privacy-conscious handling of personal journal and intention data
 
+## Projects
+
+- [`projects/asu`](projects/asu/) — private TCP and HTTP server project
+
 ## Working Principles
 
 - Ground interpretations in the user's actual input and mark uncertainty.

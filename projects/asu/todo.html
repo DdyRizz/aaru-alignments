@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f5f8">
+  <title>To-do list</title>
+  <style>
+    :root { color-scheme: light; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #202435; background: #f4f5f8; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: start center; padding: 8vh 1rem 3rem; }
+    main { width: min(620px, 100%); }
+    h1 { margin: 0; font-size: clamp(2.2rem, 8vw, 3.2rem); letter-spacing: -.06em; }
+    .subtitle { margin: .4rem 0 1.8rem; color: #6d7282; }
+    .panel { background: white; border: 1px solid #e6e8ee; border-radius: 18px; box-shadow: 0 16px 50px #2024350d; overflow: hidden; }
+    form { display: flex; gap: .65rem; padding: 1rem; border-bottom: 1px solid #eceef2; }
+    input, button { font: inherit; }
+    #task-input { flex: 1; min-width: 0; padding: .8rem .9rem; border: 1px solid #dfe2e9; border-radius: 10px; outline: none; }
+    #task-input:focus { border-color: #6558d3; box-shadow: 0 0 0 3px #6558d322; }
+    button { cursor: pointer; }
+    .add { border: 0; border-radius: 10px; padding: .75rem 1rem; color: white; background: #5b4dcc; font-weight: 650; }
+    .add:hover { background: #493ab9; }
+    .toolbar { display: flex; justify-content: space-between; align-items: center; gap: .6rem; padding: .8rem 1rem; color: #737889; font-size: .9rem; border-bottom: 1px solid #eceef2; }
+    .filters { display: flex; gap: .3rem; }
+    .filter, .clear { color: #6d7282; background: transparent; border: 0; border-radius: 7px; padding: .4rem .55rem; }
+    .filter[aria-pressed="true"] { background: #eeecfb; color: #4b3eb7; font-weight: 650; }
+    .clear:hover, .filter:hover { background: #f1f2f6; }
+    #task-list { list-style: none; margin: 0; padding: 0; }
+    .task { display: flex; align-items: center; gap: .75rem; padding: .95rem 1rem; border-bottom: 1px solid #f0f1f4; }
+    .task:last-child { border-bottom: 0; }
+    .task input[type="checkbox"] { width: 1.15rem; height: 1.15rem; accent-color: #5b4dcc; flex: none; }
+    .task-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+    .task.done .task-text { color: #9095a2; text-decoration: line-through; }
+    .delete { border: 0; border-radius: 7px; padding: .4rem .6rem; color: #888d9b; background: transparent; }
+    .delete:hover { background: #fff0f0; color: #b4232e; }
+    .empty { padding: 2rem 1rem; text-align: center; color: #838898; }
+    .note { margin: .9rem .25rem; color: #858a98; font-size: .82rem; text-align: center; }
+    @media (max-width: 430px) { .toolbar { align-items: flex-start; flex-direction: column; } .filters { width: 100%; justify-content: space-between; } }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>My tasks</h1>
+    <p class="subtitle">A little progress adds up.</p>
+    <section class="panel" aria-label="To-do list">
+      <form id="task-form">
+        <label for="task-input" class="visually-hidden" style="position:absolute;left:-10000px">New task</label>
+        <input id="task-input" name="task" placeholder="What needs to get done?" maxlength="240" autocomplete="off" required>
+        <button class="add" type="submit">Add task</button>
+      </form>
+      <div class="toolbar">
+        <span id="remaining" aria-live="polite"></span>
+        <nav class="filters" aria-label="Filter tasks">
+          <button class="filter" type="button" data-filter="all" aria-pressed="true">All</button>
+          <button class="filter" type="button" data-filter="active" aria-pressed="false">Active</button>
+          <button class="filter" type="button" data-filter="completed" aria-pressed="false">Completed</button>
+        </nav>
+        <button id="clear-completed" class="clear" type="button">Clear completed</button>
+      </div>
+      <ul id="task-list"></ul>
+      <div id="empty" class="empty" hidden></div>
+    </section>
+    <p class="note">Your tasks are saved in this browser on this device.</p>
+  </main>
+  <script>
+    (() => {
+      const STORAGE_KEY = 'asu.todo.tasks.v1';
+      const form = document.querySelector('#task-form');
+      const input = document.querySelector('#task-input');
+      const list = document.querySelector('#task-list');
+      const remaining = document.querySelector('#remaining');
+      const empty = document.querySelector('#empty');
+      let filter = 'all';
+      let tasks = loadTasks();
+
+      function loadTasks() {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+          if (!Array.isArray(parsed)) return [];
+          return parsed.filter(task => task && typeof task.id === 'string' && typeof task.text === 'string' && typeof task.completed === 'boolean');
+        } catch { return []; }
+      }
+
+      function saveTasks() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+        } catch {
+          empty.hidden = false;
+          empty.textContent = 'Could not save tasks. Check that browser storage is enabled.';
+        }
+      }
+
+      function render() {
+        list.replaceChildren();
+        const visible = tasks.filter(task => filter === 'all' || (filter === 'active' ? !task.completed : task.completed));
+        for (const task of visible) {
+          const row = document.createElement('li');
+          row.className = `task${task.completed ? ' done' : ''}`;
+          const checkbox = document.createElement('input');
+          checkbox.type = 'checkbox'; checkbox.checked = task.completed;
+          checkbox.setAttribute('aria-label', `Mark ${task.text} ${task.completed ? 'active' : 'completed'}`);
+          checkbox.addEventListener('change', () => {
+            tasks = tasks.map(item => item.id === task.id ? { ...item, completed: checkbox.checked } : item);
+            saveTasks(); render();
+          });
+          const text = document.createElement('span'); text.className = 'task-text'; text.textContent = task.text;
+          const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'delete'; remove.textContent = 'Delete';
+          remove.setAttribute('aria-label', `Delete ${task.text}`);
+          remove.addEventListener('click', () => { tasks = tasks.filter(item => item.id !== task.id); saveTasks(); render(); });
+          row.append(checkbox, text, remove); list.append(row);
+        }
+        const count = tasks.filter(task => !task.completed).length;
+        remaining.textContent = `${count} ${count === 1 ? 'task' : 'tasks'} left`;
+        empty.hidden = visible.length !== 0;
+        if (visible.length === 0) empty.textContent = tasks.length === 0 ? 'Nothing here yet — add your first task above.' : 'No tasks in this view.';
+      }
+
+      form.addEventListener('submit', event => {
+        event.preventDefault();
+        const text = input.value.trim();
+        if (!text) return;
+        tasks.push({ id: crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`, text, completed: false });
+        saveTasks(); input.value = ''; input.focus(); render();
+      });
+      document.querySelectorAll('[data-filter]').forEach(button => button.addEventListener('click', () => {
+        filter = button.dataset.filter;
+        document.querySelectorAll('[data-filter]').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+        render();
+      }));
+      document.querySelector('#clear-completed').addEventListener('click', () => {
+        tasks = tasks.filter(task => !task.completed); saveTasks(); render();
+      });
+      render();
+    })();
+  </script>
+</body>
+</html>
