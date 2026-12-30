@@ -57,6 +57,12 @@ The foundational Water–Air observer for the OZ system. It focuses on recurring
 ## Projects
 
 - [`projects/asu`](projects/asu/) — private TCP and HTTP server project
+- [`projects/.copilot`](projects/.copilot/) — shared Copilot configuration and workspace defaults
+- [`projects/NewRepo`](projects/NewRepo/) — separate project
+- [`projects/NewRepo2`](projects/NewRepo2/) — separate project
+- [`projects/cosmos-DB`](projects/cosmos-DB/) — separate database project
+- [`projects/diffzip`](projects/diffzip/) — separate project
+- [`projects/obsidian-smart-connections`](projects/obsidian-smart-connections/) — separate project
 
 ## Working Principles
 
